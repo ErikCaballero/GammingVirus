@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0a14">
+  <meta name="description" content="GammingVirus: organiza tu biblioteca de videojuegos, registra tus horas, consulta tus estadísticas y lleva el control de tus logros.">
+  <title>GammingVirus — Tu mundo gamer, bajo control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0a14;
+      --panel: #121020;
+      --panel-2: #19152b;
+      --line: rgba(190, 160, 255, .14);
+      --text: #f5f1ff;
+      --muted: #aaa3c1;
+      --purple: #9565ff;
+      --purple-2: #713ff0;
+      --cyan: #66d9ef;
+      --radius: 22px;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 75% 4%, rgba(116, 65, 230, .18), transparent 34rem),
+        radial-gradient(ellipse at 8% 32%, rgba(62, 45, 130, .14), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 10, 20, .78);
+      border-bottom: 1px solid rgba(190, 160, 255, .1);
+      backdrop-filter: blur(18px);
+    }
+    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.4px; font-size: 1.08rem; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+      background: linear-gradient(145deg, #a477ff, #6434d7);
+      box-shadow: 0 7px 28px rgba(126, 78, 242, .32);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: .92rem; }
+    .nav-links a:hover { color: white; }
+    .nav-cta, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      border: 0; border-radius: 13px; padding: 12px 19px; font-weight: 750;
+      color: white; background: linear-gradient(110deg, var(--purple-2), #9b64ff);
+      box-shadow: 0 9px 28px rgba(116, 63, 240, .24);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      cursor: pointer;
+    }
+    .nav-cta { padding: 10px 16px; font-size: .9rem; }
+    .button:hover, .nav-cta:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 13px 34px rgba(116, 63, 240, .34); }
+    .button.secondary { background: rgba(255,255,255,.045); border: 1px solid var(--line); box-shadow: none; color: #e8e0ff; }
+    .button svg { width: 18px; height: 18px; }
+    .hero { padding: 88px 0 78px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1.03fr; gap: 52px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; color: #c5aaff;
+      background: rgba(149, 101, 255, .1); border: 1px solid rgba(149, 101, 255, .22);
+      border-radius: 999px; padding: 7px 12px; font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; background: #9c75ff; border-radius: 50%; box-shadow: 0 0 12px #9c75ff; }
+    h1 { margin: 22px 0 18px; font-size: clamp(2.65rem, 5.2vw, 4.65rem); line-height: 1.03; letter-spacing: -.065em; max-width: 650px; }
+    .gradient-text { background: linear-gradient(100deg, #c9adff 0%, #9666ff 50%, #69d7ed 110%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 560px; color: var(--muted); font-size: 1.08rem; margin: 0 0 29px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .microcopy { margin-top: 17px; color: #817a99; font-size: .83rem; }
+    .microcopy span { color: #b6a2e8; }
+    .preview-shell {
+      position: relative; padding: 12px; border-radius: 25px;
+      background: linear-gradient(145deg, rgba(164, 125, 255, .27), rgba(92, 75, 151, .08) 45%, rgba(90, 211, 235, .13));
+      border: 1px solid rgba(195, 168, 255, .2);
+      box-shadow: 0 28px 90px rgba(0,0,0,.42), 0 0 70px rgba(123, 75, 231, .12);
+      transform: perspective(1100px) rotateY(-5deg) rotateX(2deg);
+    }
+    .app-window { background: #100e1b; border: 1px solid rgba(255,255,255,.09); border-radius: 17px; overflow: hidden; }
+    .window-bar { height: 42px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #171326; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .window-dot { width: 8px; height: 8px; border-radius: 50%; background: #5c536f; }
+    .window-title { margin-left: 8px; color: #9188a9; font-size: .69rem; }
+    .mock-body { display: grid; grid-template-columns: 118px 1fr; min-height: 340px; }
+    .mock-side { padding: 17px 11px; background: #141122; border-right: 1px solid rgba(255,255,255,.055); }
+    .mock-logo { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: .7rem; margin-bottom: 23px; }
+    .mock-logo-icon { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; background: #7548dd; }
+    .mock-nav { display: grid; gap: 7px; }
+    .mock-nav div { padding: 7px 8px; border-radius: 7px; color: #8d86a3; font-size: .62rem; }
+    .mock-nav .active { background: rgba(142, 93, 255, .18); color: #d7c5ff; }
+    .mock-main { padding: 19px 18px; min-width: 0; }
+    .mock-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .mock-heading strong { font-size: .9rem; }
+    .mock-chip { color: #bca3ff; font-size: .57rem; background: rgba(149,101,255,.12); padding: 5px 8px; border-radius: 99px; }
+    .mock-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+    .mock-stat { background: #1b172b; border: 1px solid rgba(255,255,255,.055); padding: 10px; border-radius: 9px; }
+    .mock-stat small { display: block; color: #8f87a4; font-size: .55rem; }
+    .mock-stat b { display: block; margin-top: 4px; font-size: .95rem; }
+    .mock-stat em { color: #72d9c0; font-size: .52rem; font-style: normal; }
+    .mock-section-title { color: #c9c1db; font-size: .68rem; font-weight: 700; margin: 12px 0 8px; }
+    .game-list { display: grid; gap: 7px; }
+    .game-row { display: flex; align-items: center; gap: 9px; padding: 7px; border-radius: 9px; background: #191527; border: 1px solid rgba(255,255,255,.045); }
+    .game-cover { width: 31px; height: 35px; border-radius: 5px; flex: 0 0 auto; display: grid; place-items: center; font-size: .85rem; background: linear-gradient(145deg, #5840a0, #24213c); }
+    .game-row:nth-child(2) .game-cover { background: linear-gradient(145deg, #287c82, #1d3148); }
+    .game-row:nth-child(3) .game-cover { background: linear-gradient(145deg, #9a5a36, #3e243c); }
+    .game-meta { flex: 1; min-width: 0; }
+    .game-meta b { display: block; font-size: .62rem; }
+    .game-meta small { color: #8c849f; font-size: .53rem; }
+    .game-hours { color: #c6b0ff; font-size: .58rem; white-space: nowrap; }
+    .floating-note {
+      position: absolute; right: -17px; bottom: 23px; background: rgba(26, 22, 43, .95);
+      border: 1px solid rgba(183, 153, 255, .25); border-radius: 13px; padding: 12px 15px;
+      box-shadow: 0 15px 40px rgba(0,0,0,.35); font-size: .72rem;
+    }
+    .floating-note b { display: block; color: #d7c4ff; font-size: .85rem; }
+    section { scroll-margin-top: 90px; }
+    .section { padding: 74px 0; }
+    .section-head { max-width: 650px; margin: 0 auto 37px; text-align: center; }
+    .section-kicker { color: #b79aff; text-transform: uppercase; letter-spacing: .13em; font-weight: 800; font-size: .75rem; }
+    h2 { margin: 10px 0 12px; font-size: clamp(2rem, 3.5vw, 2.8rem); line-height: 1.12; letter-spacing: -.045em; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .feature {
+      padding: 24px; border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(29, 24, 48, .85), rgba(17, 15, 29, .9));
+      min-height: 190px; transition: transform .2s ease, border-color .2s ease;
+    }
+    .feature:hover { transform: translateY(-4px); border-color: rgba(164, 125, 255, .42); }
+    .feature-icon { width: 43px; height: 43px; border-radius: 13px; display: grid; place-items: center; color: #c8b0ff; background: rgba(143, 94, 255, .14); margin-bottom: 18px; }
+    .feature-icon svg { width: 21px; height: 21px; }
+    .feature h3 { margin: 0 0 7px; font-size: 1.02rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .download-section { padding: 50px 0 88px; }
+    .download-card {
+      position: relative; overflow: hidden; text-align: center; padding: 54px 25px;
+      border: 1px solid rgba(173, 137, 255, .27); border-radius: 25px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(126, 77, 226, .24), transparent 65%), #151126;
+    }
+    .download-card:before, .download-card:after { content: ""; position: absolute; width: 210px; height: 210px; border: 1px solid rgba(177, 143, 255, .08); border-radius: 50%; pointer-events: none; }
+    .download-card:before { top: -135px; left: -60px; }
+    .download-card:after { bottom: -155px; right: -55px; }
+    .download-card > * { position: relative; z-index: 1; }
+    .download-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 17px; border-radius: 18px; background: linear-gradient(145deg, #a77cff, #6837d8); box-shadow: 0 10px 35px rgba(126, 76, 230, .3); }
+    .download-icon svg { width: 29px; height: 29px; }
+    .download-card h2 { margin-bottom: 10px; }
+    .download-card p { color: var(--muted); margin: 0 auto 23px; max-width: 540px; }
+    .download-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-top: 17px; color: #958cae; font-size: .8rem; }
+    .download-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .download-meta svg { width: 14px; height: 14px; color: #a98aff; }
+    .notice { display: none; margin: 18px auto 0; max-width: 560px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 195, 105, .25); background: rgba(255, 195, 105, .08); color: #f2d5a5; font-size: .84rem; }
+    .footer { border-top: 1px solid rgba(190, 160, 255, .1); padding: 25px 0; color: #817a96; font-size: .82rem; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 19px; }
+    .footer a:hover { color: #d3c1ff; }
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 42px; }
+      .hero { padding-top: 65px; }
+      .hero-copy { max-width: 650px; }
+      .preview-shell { max-width: 650px; width: 100%; margin: 0 auto; transform: none; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 580px) {
+      .wrap { width: min(100% - 30px, var(--max)); }
+      .nav { height: 66px; }
+      .nav-links { display: none; }
+      .brand { font-size: 1rem; }
+      .nav-cta { padding: 9px 12px; font-size: .82rem; }
+      .hero { padding: 55px 0 54px; }
+      h1 { font-size: clamp(2.55rem, 13vw, 3.7rem); }
+      .hero-copy { font-size: 1rem; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .button { width: 100%; }
+      .mock-body { grid-template-columns: 83px 1fr; min-height: 300px; }
+      .mock-side { padding: 13px 7px; }
+      .mock-main { padding: 14px 10px; }
+      .mock-logo { font-size: .58rem; gap: 4px; }
+      .mock-nav div { font-size: .55rem; padding: 7px 5px; }
+      .mock-stat { padding: 8px 6px; }
+      .mock-stat b { font-size: .8rem; }
+      .game-hours { font-size: .52rem; }
+      .floating-note { right: -5px; bottom: -22px; }
+      .section { padding: 57px 0; }
+      .features { grid-template-columns: 1fr; }
+      .feature { min-height: auto; }
+      .download-section { padding: 24px 0 62px; }
+      .download-card { padding: 42px 19px; }
+      .footer-inner { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#inicio" aria-label="GammingVirus, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 3.5h10M7 20.5h10M8 4c0 3.2 1.7 4.8 4 6 2.3-1.2 4-2.8 4-6M8 20c0-3.2 1.7-4.8 4-6 2.3 1.2 4 2.8 4 6" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9.2 5.2h5.6M9.2 18.8h5.6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9.1 6.1c.3 1.5 1.3 2.5 2.9 3.4 1.6-.9 2.6-1.9 2.9-3.4M9.1 17.9c.3-1.5 1.3-2.5 2.9-3.4 1.6.9 2.6 1.9 2.9 3.4" fill="white" opacity=".8"/>
+          </svg>
+        </span>
+        <span>GammingVirus</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#caracteristicas">Características</a>
+        <a href="#descarga">Descarga</a>
+      </nav>
+      <a class="nav-cta" href="#descarga">Descargar <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Tu centro de control gamer</div>
+          <h1>Tu mundo gamer.<br><span class="gradient-text">Todo en un solo lugar.</span></h1>
+          <p class="hero-copy">Organiza tu colección de videojuegos, registra tus horas de juego y consulta tu progreso con GammingVirus. Tu biblioteca, tus estadísticas y tus objetivos, reunidos en una sola aplicación.</p>
+          <div class="hero-actions">
+            <a class="button" href="#descarga">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19v2h16v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Descargar para Windows
+            </a>
+            <a class="button secondary" href="#caracteristicas">Descubrir la aplicación</a>
+          </div>
+          <div class="microcopy">Diseñada para jugadores · <span>Windows 10 y posteriores</span></div>
+        </div>
+
+        <div class="preview-shell" aria-label="Vista ilustrativa de la interfaz de GammingVirus">
+          <div class="app-window">
+            <div class="window-bar">
+              <span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span>
+              <span class="window-title">GammingVirus — Mi biblioteca</span>
+            </div>
+            <div class="mock-body">
+              <aside class="mock-side">
+                <div class="mock-logo"><span class="mock-logo-icon">⌛</span> GammingVirus</div>
+                <div class="mock-nav">
+                  <div class="active">▦ &nbsp; Biblioteca</div>
+                  <div>◷ &nbsp; Sesiones</div>
+                  <div>🏆 &nbsp; Logros</div>
+                  <div>▥ &nbsp; Estadísticas</div>
+                  <div>▦ &nbsp; Calendario</div>
+                  <div>⚙ &nbsp; Ajustes</div>
+                </div>
+              </aside>
+              <div class="mock-main">
+                <div class="mock-heading"><strong>Resumen general</strong><span class="mock-chip">MI PERFIL</span></div>
+                <div class="mock-stats">
+                  <div class="mock-stat"><small>Juegos</small><b>24</b><em>En biblioteca</em></div>
+                  <div class="mock-stat"><small>Tiempo total</small><b>486 h</b><em>Registradas</em></div>
+                  <div class="mock-stat"><small>Logros</small><b>138</b><em>Conseguidos</em></div>
+                </div>
+                <div class="mock-section-title">JUGADOS RECIENTEMENTE</div>
+                <div class="game-list">
+                  <div class="game-row"><div class="game-cover">⚔</div><div class="game-meta"><b>Adventure Quest</b><small>Última sesión: hoy</small></div><div class="game-hours">82,5 h</div></div>
+                  <div class="game-row"><div class="game-cover">✦</div><div class="game-meta"><b>Galactic Worlds</b><small>Última sesión: ayer</small></div><div class="game-hours">46 h</div></div>
+                  <div class="game-row"><div class="game-cover">☠</div><div class="game-meta"><b>Dark Frontier</b><small>Última sesión: 12 dic.</small></div><div class="game-hours">31,2 h</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-note">Progreso de juego <b>+2 h 35 min</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="caracteristicas">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Todo bajo control</div>
+          <h2>Más que una biblioteca de juegos</h2>
+          <p>Ten a mano la información que importa: qué juegas, cuánto tiempo le dedicas y cuáles son tus próximos objetivos.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h4M7 12h2m4-4h4m-4 4h4M7 16h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <h3>Tu biblioteca personal</h3><p>Reúne tus videojuegos en un único sitio y organízalos con imágenes, categorías y favoritos.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <h3>Control de horas</h3><p>Registra tus sesiones y consulta el tiempo que has dedicado a cada videojuego.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+            <h3>Logros y objetivos</h3><p>Lleva el seguimiento de tus logros y marca nuevos objetivos para tus partidas.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3>Estadísticas</h3><p>Consulta resúmenes y datos de tu actividad para conocer mejor tus hábitos de juego.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4m9-4v4M4 9.5h16M8 13h2m4 0h2m-8 4h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <h3>Calendario</h3><p>Visualiza tu actividad y organiza tus sesiones y objetivos a lo largo del tiempo.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.5 3.1 7.8 7.5 9.5 4.4-1.7 7.5-5 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3>Tus datos, contigo</h3><p>Conserva el registro de tu colección, sesiones y progreso en tu instalación de GammingVirus.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" id="descarga">
+      <div class="wrap">
+        <div class="download-card">
+          <div class="download-icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="section-kicker">Empieza a jugar con todo organizado</div>
+          <h2>Descarga GammingVirus</h2>
+          <p>Instala la aplicación en tu ordenador Windows y empieza a gestionar tu colección de videojuegos desde un solo lugar.</p>
+          <a class="button" id="download-button" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19v2h16v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Descargar instalador
+          </a>
+          <div class="download-meta">
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.5 3.1 7.8 7.5 9.5 4.4-1.7 7.5-5 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.7"/></svg> Windows 10 o posterior</span>
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m-9-9h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Instalador de escritorio</span>
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.5 17 19 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Descarga desde GitHub</span>
+          </div>
+          <div class="notice" id="download-notice">El enlace de descarga todavía no está configurado. Edita la variable <strong>DOWNLOAD_URL</strong> al final de <strong>index.html</strong> y pega el enlace directo al instalador .exe de GitHub Releases.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>© <span id="year"></span> GammingVirus. Todos los derechos reservados.</div>
+      <div class="footer-links">
+        <a id="github-link" href="#" target="_blank" rel="noopener">GitHub</a>
+        <a href="#inicio">Volver arriba ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /*
+      CONFIGURACIÓN: cambia estos dos enlaces por los tuyos.
+      DOWNLOAD_URL: enlace DIRECTO al archivo .exe dentro de GitHub Releases.
+      GITHUB_URL: enlace a tu repositorio de GitHub.
+    */
+    const DOWNLOAD_URL = "PEGA_AQUI_EL_ENLACE_DIRECTO_DEL_INSTALADOR_EXE";
+    const GITHUB_URL = "PEGA_AQUI_EL_ENLACE_DE_TU_REPOSITORIO";
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const downloadButton = document.getElementById("download-button");
+    const downloadNotice = document.getElementById("download-notice");
+    if (DOWNLOAD_URL.startsWith("https://")) {
+      downloadButton.href = DOWNLOAD_URL;
+    } else {
+      downloadButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        downloadNotice.style.display = "block";
+        downloadNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    const githubLink = document.getElementById("github-link");
+    if (GITHUB_URL.startsWith("https://")) {
+      githubLink.href = GITHUB_URL;
+    } else {
+      githubLink.style.display = "none";
+    }
+  </script>
+</body>
+</html>
