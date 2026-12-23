@@ -1,0 +1,55 @@
+name: Preparar actualización firmada
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: SHA completo del commit con el instalador, manifest.json y manifest.sig en la raíz
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: preparar-actualizacion
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ErikCaballero/GammingVirus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: ${{ inputs.candidate }}
+    steps:
+      - name: Descargar solo los tres ficheros de la candidata
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          for file in manifest.json manifest.sig Instalar_GammingVirus.exe; do
+            gh api "repos/$GH_REPO/contents/$file?ref=$SOURCE_SHA" -H "Accept: application/vnd.github.raw+json" > "$file"
+          done
+      - name: Verificar firma RSA, versión, tamaño y SHA-256 sin ejecutar el instalador
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const key = crypto.createPublicKey({ format: 'jwk', key: {"kty":"RSA","n":"uTe3Sovd3y40BnGbSKtsudCBBxLX7035mw5LTm28JopVmynpXqLnPSTaVaY8-0NqEDwaqvjPWKEPucK_C6hcEbxt2B3xMww0GDSVpOGzYQAfUgMX_xcdIvEtXSt3gqf4Eu-_C_iW6jLrMVA7lMv6ib6iNRONE6bfkcRZMjtA4BGITeJmbMkT5qRaBRa6sWLRfWy-rSUHqP1FejY0SXiUq58JqQyhUNmdX1ITvoMTyc3z6DDFEEX6XKqW34nIJCd28nZxXMDL7kHjP0hmLUdWqWbUEXYyHpOoMEgU2xMUi8Hu5iZuQexLvTUXxyAUnUNM5t1_snfS3c5xiLAQXNyXKoHlXr4Amqnmx7BHrpXCYw7tGI5NZM326pciGeF5FRe5MjgSsmF3jB3lZY1bRd62z7ra5iURdKFeD4tL_pYd5nYoB_7QX0nWTzguhk5RqaUSTttHdEztv76mwNsN066Wj6IOnof2PbnZZI5u22iW77QqXGTrs_QTqcc-J9zVpOix","e":"AQAB"} });
+          const raw = fs.readFileSync('manifest.json');
+          if (raw.length > 65536 || !crypto.verify('RSA-SHA256', raw, key, fs.readFileSync('manifest.sig'))) throw Error('Firma no válida');
+          const m = JSON.parse(raw.toString('utf8'));
+          if (typeof m.version !== 'string' || !/^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$/.test(m.version) || m.name !== 'Instalar_GammingVirus.exe') throw Error('Versión o nombre no válidos');
+          const exe = fs.readFileSync(m.name);
+          if (exe.length !== m.size || exe.length < 1 || exe.length > 300000000 || exe.toString('ascii', 0, 2) !== 'MZ' || crypto.createHash('sha256').update(exe).digest('hex') !== m.sha256) throw Error('Instalador incorrecto');
+          fs.writeFileSync('version.txt',m.version);
+          fs.writeFileSync('notes.md',String(m.notes || '')+'\n\nSHA-256 del instalador\n\n`'+m.sha256+'`\n');
+          NODE
+      - name: Crear solo un borrador para revisión
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(cat version.txt)"
+          gh release create "$tag" --draft --target "$SOURCE_SHA" --title "GammingVirus ${tag#v}" --notes-file notes.md Instalar_GammingVirus.exe manifest.json manifest.sig
+          gh release view "$tag" --json isDraft,assets --jq 'select(.isDraft and (.assets | length == 3)) | .assets[].name'

@@ -324,7 +324,7 @@
             <span><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m-9-9h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Instalador de escritorio</span>
             <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.5 17 19 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Descarga desde GitHub</span>
           </div>
-          <div class="notice" id="download-notice">Si la descarga no comienza, comprueba que <strong>Instalar_GammingVirus.exe</strong> esté en la misma carpeta que <strong>index.html</strong> en el repositorio.</div>
+
         </div>
       </div>
     </section>
@@ -341,28 +341,38 @@
   </footer>
 
   <script>
-    /*
-      GammingVirus: enlaces configurados para tu repositorio.
-      El instalador y esta página deben permanecer en la raíz del repositorio.
-    */
-    const DOWNLOAD_URL = "./Instalar_GammingVirus.exe";
     const GITHUB_URL = "https://github.com/ErikCaballero/GammingVirus";
-
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    const downloadButton = document.getElementById("download-button");
-    const downloadNotice = document.getElementById("download-notice");
-
-    if (DOWNLOAD_URL.startsWith("https://") || DOWNLOAD_URL.startsWith("./") || DOWNLOAD_URL.startsWith("/")) {
-      downloadButton.href = DOWNLOAD_URL;
-      downloadButton.setAttribute("download", "Instalar_GammingVirus.exe");
-    } else {
-      downloadButton.addEventListener("click", function (event) {
-        event.preventDefault();
-        downloadNotice.style.display = "block";
-        downloadNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
+    async function actualizarDescargas() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch("https://api.github.com/repos/ErikCaballero/GammingVirus/releases/latest", {
+          signal: controller.signal, credentials: "omit", cache: "no-cache"
+        });
+        if (!response.ok) return;
+        const release = await response.json();
+        if (release.draft !== false || release.prerelease !== false ||
+            !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
+        const base = GITHUB_URL + "/releases/download/" + release.tag_name + "/";
+        const installer = "Instalar_GammingVirus.exe";
+        const complete = [installer, "manifest.json", "manifest.sig"].every(name =>
+          release.assets.some(asset => asset.name === name && asset.state === "uploaded" &&
+            asset.browser_download_url === base + name && asset.size > 0 &&
+            (name === installer ? asset.size <= 300000000 :
+              name === "manifest.sig" ? asset.size === 384 : asset.size <= 65536)));
+        if (!complete) return;
+        document.querySelectorAll('a[download="Instalar_GammingVirus.exe"]').forEach(link => {
+          link.href = base + installer;
+        });
+      } catch {
+        // Si GitHub no responde, se conserva el instalador local.
+      } finally {
+        clearTimeout(timer);
+      }
     }
+    actualizarDescargas();
 
     const githubLink = document.getElementById("github-link");
     if (GITHUB_URL.startsWith("https://")) {
@@ -373,3 +383,4 @@
   </script>
 </body>
 </html>
+
